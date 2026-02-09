@@ -12,3 +12,9 @@
         public string? PhotographerName { get; set; } // <--- La propiedad calculada
     }
 }
+
+//¿Por qué existe esto?
+
+// Si usáramos la Entidad MonchiPhoto directamente, tendríamos la propiedad Photographer completa (con Edad, Ciudad, etc.).
+
+//El DTO actúa como un filtro: Solo dejamos pasar el PhotographerName. Es una medida de seguridad (no exponemos datos extra) y de rendimiento (menos bytes viajando por internet).

@@ -4,27 +4,31 @@ using CrudAPI_Wrapper.DTOs;     // Para ResponseDto
 
 namespace CrudAPI_Wrapper.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+    [Route("api/[controller]")] // Aca definimos la URL
+    [ApiController]             // Habilita validaciones automaticas y respuestas json
     public class MonchiPhotoController : ControllerBase
     {
-        private readonly IMonchiPhotoService _service;
+        private readonly IMonchiPhotoService _service; // variable privada solo para lectura; readonly significa que la variable _service solo se puede asignar en el constructor
         private ResponseDto _response;
 
-        public MonchiPhotoController(IMonchiPhotoService service)
+        public MonchiPhotoController(IMonchiPhotoService service) // Inyeccion de dependencias: Es el principio homónimo, la D de 'SOLID'. El constructor pide a la interfaz
+                                                                  // IMonchiPhotoService,no a la clase concreta MonchiPhotoService. . El controlador no sabe como 
+                                                                  // funciona el servicio, solo sabe qué hace. Desacoplamos el codigo.
         {
             _service = service;
             _response = new ResponseDto();
         }
 
         [HttpGet]
-        public async Task<ResponseDto> GetAll()
+        public async Task<ResponseDto> GetAll()           // 'async Task<...>' indica que el metodo puede pausarse.
         {
             try
             {
-                _response.Data = await _service.GetAll();
+                _response.Data = await _service.GetAll(); // await para pausar la ejecucion del controlador mientras el servicio va a la base de datos.
+                                                          // La lista q recibimos por respuesta la metemos en _response.Data
             }
-            catch (Exception ex)
+            catch (Exception ex)                          // Si la base de datos explota, el usuario no verá un error 500 horrible, sino un JSON limpio con
+                                                          // isSuccess: false y el mensaje del error.
             {
                 _response.IsSuccess = false;
                 _response.Message = ex.Message;
@@ -55,7 +59,7 @@ namespace CrudAPI_Wrapper.Controllers
         }
 
         [HttpPost]
-        public async Task<ResponseDto> Create([FromBody] MonchiPhotoDto dto)
+        public async Task<ResponseDto> Create([FromBody] MonchiPhotoDto dto)  // [FromBody] indica que el DTO se espera en el cuerpo de la solicitud HTTP, no en la URL o query string.
         {
             try
             {
